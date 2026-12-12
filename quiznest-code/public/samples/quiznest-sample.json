@@ -1,0 +1,20 @@
+[
+  {
+    "title": "Football Basics",
+    "category": "Sports",
+    "questions": [
+      { "q": "How many players are on the pitch per team?", "options": ["9", "10", "11", "12"], "answerIndex": 2 },
+      { "q": "What colour card sends a player off?", "options": ["Yellow", "Blue", "Red", "Green"], "answerIndex": 2 },
+      { "q": "How long is a standard match?", "options": ["80 min", "90 min", "100 min", "120 min"], "answer": "90 min" }
+    ]
+  },
+  {
+    "title": "Web Basics",
+    "category": "Technology",
+    "questions": [
+      { "q": "Which language styles web pages?", "options": ["HTML", "CSS", "SQL", "Python"], "answerIndex": 1 },
+      { "q": "What does www stand for?", "options": ["World Wide Web", "Web Wide World", "Wide World Web"], "answerIndex": 0 },
+      { "q": "What does CPU stand for?", "options": ["Central Processing Unit", "Computer Personal Unit", "Core Power Utility"], "answerIndex": 0 }
+    ]
+  }
+]

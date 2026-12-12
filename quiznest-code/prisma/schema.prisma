@@ -1,0 +1,95 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+
+enum Role { USER ADMIN }
+enum QuizStatus { DRAFT PENDING PUBLISHED REJECTED }
+enum TxType { VIEW_EARNING REFERRAL_BONUS WITHDRAWAL_HOLD WITHDRAWAL_REFUND ADJUSTMENT }
+enum WStatus { PENDING APPROVED PAID REJECTED }
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(USER)
+  referralCode String   @unique
+  referredById String?
+  referredBy   User?    @relation("Referrals", fields: [referredById], references: [id])
+  referrals    User[]   @relation("Referrals")
+  quizzes      Quiz[]
+  transactions Transaction[]
+  withdrawals  Withdrawal[]
+  createdAt    DateTime @default(now())
+}
+
+model Quiz {
+  id        String     @id @default(cuid())
+  title     String
+  slug      String     @unique
+  category  String
+  questions Json       // [{q, options[], answerIndex}]
+  status    QuizStatus @default(PENDING)
+  creatorId String
+  creator   User       @relation(fields: [creatorId], references: [id])
+  views     QuizView[]
+  createdAt DateTime   @default(now())
+}
+
+// One valid view per visitor per quiz per day (anti-fraud)
+model QuizView {
+  id          String   @id @default(cuid())
+  quizId      String
+  quiz        Quiz     @relation(fields: [quizId], references: [id])
+  creatorId   String
+  visitorHash String
+  day         String
+  createdAt   DateTime @default(now())
+  @@unique([quizId, visitorHash, day])
+  @@index([creatorId, createdAt])
+}
+
+// Ledger: balance = SUM(amountCents). Never store a balance field.
+model Transaction {
+  id           String   @id @default(cuid())
+  key          String   @unique // idempotency key
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  type         TxType
+  amountCents  Int
+  period       String?
+  sourceUserId String?  // referee for REFERRAL_BONUS
+  createdAt    DateTime @default(now())
+  @@index([userId])
+}
+
+model PayoutRun {
+  id                  String   @id @default(cuid())
+  period              String   @unique // "2026-10"
+  adsenseRevenueCents Int
+  creatorPoolCents    Int
+  totalViews          Int
+  referralPercent     Int
+  createdAt           DateTime @default(now())
+}
+
+model Withdrawal {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  amountCents    Int
+  method         String
+  accountDetails String
+  status         WStatus  @default(PENDING)
+  createdAt      DateTime @default(now())
+  processedAt    DateTime?
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  type      String
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  @@index([read, createdAt])
+}
