@@ -1,25 +1,53 @@
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+generator client {
+  provider = "prisma-client-js"
+}
 
-enum Role { USER ADMIN }
-enum QuizStatus { DRAFT PENDING PUBLISHED REJECTED }
-enum TxType { VIEW_EARNING REFERRAL_BONUS WITHDRAWAL_HOLD WITHDRAWAL_REFUND ADJUSTMENT }
-enum WStatus { PENDING APPROVED PAID REJECTED }
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum QuizStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+enum TxType {
+  VIEW_EARNING
+  REFERRAL_BONUS
+  WITHDRAWAL_HOLD
+  WITHDRAWAL_REFUND
+  ADJUSTMENT
+}
+
+enum WStatus {
+  PENDING
+  APPROVED
+  PAID
+  REJECTED
+}
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
+  id           String        @id @default(cuid())
+  email        String        @unique
   name         String
   passwordHash String
-  role         Role     @default(USER)
-  referralCode String   @unique
+  role         Role          @default(USER)
+  referralCode String        @unique
   referredById String?
-  referredBy   User?    @relation("Referrals", fields: [referredById], references: [id])
-  referrals    User[]   @relation("Referrals")
+  referredBy   User?         @relation("Referrals", fields: [referredById], references: [id])
+  referrals    User[]        @relation("Referrals")
   quizzes      Quiz[]
   transactions Transaction[]
   withdrawals  Withdrawal[]
-  createdAt    DateTime @default(now())
+  createdAt    DateTime      @default(now())
 }
 
 model Quiz {
@@ -44,6 +72,7 @@ model QuizView {
   visitorHash String
   day         String
   createdAt   DateTime @default(now())
+
   @@unique([quizId, visitorHash, day])
   @@index([creatorId, createdAt])
 }
@@ -59,6 +88,7 @@ model Transaction {
   period       String?
   sourceUserId String?  // referee for REFERRAL_BONUS
   createdAt    DateTime @default(now())
+
   @@index([userId])
 }
 
@@ -73,14 +103,14 @@ model PayoutRun {
 }
 
 model Withdrawal {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   userId         String
-  user           User     @relation(fields: [userId], references: [id])
+  user           User      @relation(fields: [userId], references: [id])
   amountCents    Int
   method         String
   accountDetails String
-  status         WStatus  @default(PENDING)
-  createdAt      DateTime @default(now())
+  status         WStatus   @default(PENDING)
+  createdAt      DateTime  @default(now())
   processedAt    DateTime?
 }
 
@@ -91,5 +121,6 @@ model Notification {
   body      String
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
+
   @@index([read, createdAt])
 }
